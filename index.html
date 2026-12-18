@@ -72,6 +72,12 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
 @keyframes dStartle{0%{transform:none}8%{transform:translateY(-18px) scale(1.07,1.1)}16%{transform:translateY(0) scale(.97,.95)}24%{transform:translateX(-3px)}32%{transform:translateX(3px)}40%{transform:translateX(-3px)}48%{transform:translateX(3px)}56%{transform:translateX(-3px)}64%{transform:translateX(3px)}72%{transform:translateX(-2px)}80%{transform:translateX(2px)}90%{transform:translateX(-1px)}100%{transform:none}}
 @keyframes dNerv{0%,100%{transform:none}20%{transform:rotate(-2.5deg)}35%{transform:scale(.985,.972) translateY(2px)}50%{transform:rotate(2.5deg)}65%{transform:none}82%{transform:rotate(-1.5deg)}}
 @keyframes dFlash{0%,4%{opacity:0}9%,38%{opacity:1}52%,100%{opacity:0}}
+@keyframes dFlapL{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-12deg)}}
+@keyframes dFlapR{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(12deg)}}
+@keyframes dPant{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.16) translateY(1px)}}
+@keyframes dWipe{0%,10%{transform:none}28%{transform:translateY(-36px) scale(.96)}36%{transform:translate(-3px,-38px)}44%{transform:translate(3px,-36px)}52%{transform:translate(-3px,-38px)}60%{transform:translate(2px,-36px)}78%,100%{transform:none}}
+@keyframes dTearBig{0%{transform:translateY(0) scale(.5);opacity:0}15%{opacity:1;transform:translateY(4px) scale(1)}100%{transform:translateY(46px) scale(1.1);opacity:0}}
+@keyframes dHeart{0%{transform:translateY(0) scale(.5);opacity:0}25%{opacity:1}100%{transform:translateY(-34px) scale(1.2);opacity:0}}
 @keyframes dDrop{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(32px);opacity:0}}
 @keyframes dRise{0%{transform:translateY(0) scale(.6);opacity:0}20%{opacity:.9}100%{transform:translateY(-26px) scale(1.5);opacity:0}}
 .dfx{pointer-events:none;transform-box:view-box}
@@ -390,7 +396,10 @@ const areaKeys = a => [...new Set(a.scenes.flatMap(([id])=>Object.keys(SCENES[id
 
 // ===== 表情小狗動起來:點一格,該格的小狗動 4 秒(整隻晃動+淚滴/汗滴/口水/蒸氣) =====
 const DOG_FX = {
-  glad:{a:"dBounce .5s ease-in-out 8"},
+  glad:{a:"dBounce .5s ease-in-out 8", p:[["heart",-58,-60],["heart",54,-66]],
+    parts:[{poly:[[225,395],[240,290],[300,235],[405,205],[500,235],[550,300],[470,330],[440,420],[380,445],[300,410]],o:[480,330],a:"dFlapL .5s ease-in-out 8"},
+           {poly:[[1115,395],[1100,290],[1040,235],[935,205],[840,235],[790,300],[870,330],[900,420],[960,445],[1040,410]],o:[860,330],a:"dFlapR .5s ease-in-out 8"},
+           {poly:[[585,770],[715,770],[728,860],[690,908],[620,908],[585,860]],o:[650,772],a:"dPant .25s ease-in-out 16"}]},
   sad:{a:"dSob .28s ease-in-out 14", p:[["tear",-23,5],["tear",23,5]]},
   angry:{a:"dShake .1s linear 36", p:[["steam",-42,-58],["steam",42,-58]]},
   scared:{a:"dStartle 2s ease-out 2", p:[["bang",0,-60]]},
@@ -416,14 +425,24 @@ function dogAnim(key){
     if(t==="tear") pts+=`<ellipse class="pt" cx="${px}" cy="${py}" rx="3.2" ry="4.6" fill="#8fd0ff" stroke="#5aa9dd" stroke-width=".8" style="animation:dDrop .9s ease-in ${dl}s infinite"/>`;
     else if(t==="sweat") pts+=`<ellipse class="pt" cx="${px}" cy="${py}" rx="3" ry="4.4" fill="#bfe6ff" stroke="#6fb4e3" stroke-width=".8" style="animation:dDrop 1s ease-in ${dl}s infinite"/>`;
     else if(t==="drool") pts+=`<ellipse class="pt" cx="${px}" cy="${py}" rx="2.6" ry="4" fill="#cfeeff" stroke="#8cc8ea" stroke-width=".8" style="animation:dDrop 1.2s ease-in ${dl}s infinite"/>`;
+    else if(t==="tearbig") pts+=`<path class="pt" d="M${px} ${py-5} q4 6 0 10 q-4 -4 0 -10z" transform="translate(0,0)" fill="#9ad6ff" stroke="#5aa9dd" stroke-width="1" style="transform-box:fill-box;transform-origin:center;animation:dTearBig 1.1s ease-in ${dl}s infinite"/>`;
+    else if(t==="heart") pts+=`<text class="pt" x="${px}" y="${py}" font-size="16" fill="#ff7aa8" text-anchor="middle" style="animation:dHeart 1.1s ease-out ${dl}s infinite">♥</text>`;
     else if(t==="bang") pts+=`<g style="animation:dFlash 2s linear infinite;opacity:0"><text x="${px}" y="${py+14}" text-anchor="middle" font-size="30" font-weight="900" fill="#ff5a3c" stroke="#fff" stroke-width="2.5" paint-order="stroke" font-family="sans-serif">!</text><path d="M${px-34} ${py+10} l-9 -6 M${px-32} ${py+22} l-11 0 M${px+34} ${py+10} l9 -6 M${px+32} ${py+22} l11 0" stroke="#ff5a3c" stroke-width="3" stroke-linecap="round"/></g>`;
     else if(t==="steam") pts+=`<circle class="pt" cx="${px}" cy="${py+20}" r="9" fill="#fff" stroke="#c9c3d6" stroke-width="1.2" style="animation:dRise .9s ease-out ${dl}s infinite"/>`;
+  });
+  const M=([px,py])=>[(x+px*0.14468).toFixed(1),(y+py*0.14468-3.33).toFixed(1)];
+  let parts="", clips="";
+  (fx.parts||[]).forEach((pt,k)=>{
+    const poly=pt.poly.map(q=>M(q).join(",")).join(" "), o=M(pt.o);
+    clips+=`<clipPath id="dpc${k}"><polygon points="${poly}"/></clipPath>`;
+    if(pt.patch) parts+=`<polygon points="${poly}" fill="${pt.patch}"/>`;
+    parts+=`<g style="transform-origin:${o[0]}px ${o[1]}px;animation:${pt.a}"><g clip-path="url(#dpc${k})"><image href="${IMG.dogs}" x="0" y="0" width="500" height="640" preserveAspectRatio="none"/></g></g>`;
   });
   const g=document.createElementNS("http://www.w3.org/2000/svg","g");
   g.setAttribute("class","dfx");
   g.innerHTML=`<clipPath id="dogclip"><rect x="${x+3}" y="${y+2}" width="${w-6}" height="${h-4}" rx="12"/></clipPath>
-    <g clip-path="url(#dogclip)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6f2e7"/>
-    <g style="transform-origin:${cx}px ${y+h*0.85}px;animation:${fx.a}"><image href="${IMG.dogs}" x="0" y="0" width="500" height="640" preserveAspectRatio="none"/>${pts}</g></g>`;
+    ${clips}<g clip-path="url(#dogclip)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#f6f2e7"/>
+    <g style="transform-origin:${cx}px ${y+h*0.85}px;animation:${fx.a}"><image href="${IMG.dogs}" x="0" y="0" width="500" height="640" preserveAspectRatio="none"/>${parts}${pts}</g></g>`;
   sceneSvg.appendChild(g);
   dogFxTimer=setTimeout(()=>g.remove(),4200);
 }
