@@ -66,7 +66,11 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
 .crumb{font-size:14px;text-align:center;color:#5b4a6a;margin:4px 0 2px;min-height:20px}
 .crumb b{color:#c2501f}
 .chip.grid{left:auto;right:auto;width:30.6%;min-width:0;padding:3px 4px 4px}
-.chip.grid .zh{font-size:18px}
+/* 教師 2026-12-18:最下面一排顯示華語時拼音被切掉 → 表情格的華語縮到字旁同一行,拼音獨佔下一行 */
+.chip.grid{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:6px}
+.chip.grid .zh{font-size:18px;order:1;display:inline-block}
+.chip.grid .gl{order:2;display:inline-block;margin-top:0}
+.chip.grid .py{order:3;width:100%}
 .chip.grid .py{font-size:13px}
 .chip.grid .gl{font-size:12px}
 @media (max-width:420px){.areas button{padding:5px 9px;font-size:14px}}
@@ -436,6 +440,11 @@ function refresh(){
     lines += `<line x1="${x}" y1="${c.y}" x2="${c.ax}" y2="${c.ay}"/><circle cx="${c.ax}" cy="${c.ay}" r="5"/>`;
   });
   chipsEl.innerHTML = chips;
+  /* 保險:任何標籤若超出畫面底部就往上推,避免拼音被切掉 */
+  chipsEl.querySelectorAll(".chip").forEach(b=>{
+    const over=b.offsetTop+b.offsetHeight-b.offsetParent.clientHeight;
+    if(over>0) b.style.top=Math.max(0,b.offsetTop-over-2)+"px";
+  });
   lineSvg.innerHTML = lines;
   chipsEl.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",ev=>{
     ev.stopPropagation();
