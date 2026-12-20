@@ -39,6 +39,10 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
 @keyframes dash{to{stroke-dashoffset:-24}}
 .lines line{stroke:#ff8a5b;stroke-width:2.5;stroke-linecap:round}
 .lines circle{fill:#ff8a5b}
+/* 教師 2026-12-20:內臟、表情以外的圖,每個可點部位先標一個小圓點(點擊穿透到下面的部位) */
+.lines .dot{fill:#ff6b35;stroke:#fff;stroke-width:3;pointer-events:none}
+.lines .halo{fill:none;stroke:#ff6b35;stroke-width:2.5;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:halo 1.8s ease-out infinite}
+@keyframes halo{from{transform:scale(.8);opacity:.9}to{transform:scale(1.9);opacity:0}}
 .chip{position:absolute;width:21.6%;min-width:92px;background:var(--card);border:2.5px solid var(--accent);
   border-radius:14px;padding:5px 6px 6px;text-align:center;font:inherit;color:var(--ink);cursor:pointer;
   box-shadow:0 3px 0 rgba(217,104,58,.35);animation:pop .18s ease-out}
@@ -55,7 +59,7 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
 .blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 .foot{font-size:12px;color:#8a7b94;text-align:center;margin-top:8px;line-height:1.6}
-@media (prefers-reduced-motion:reduce){.char,.blink,.hit.on,.chip{animation:none}}
+@media (prefers-reduced-motion:reduce){.char,.blink,.hit.on,.chip{animation:none}.lines .halo{display:none}}
 
 
 /* 教師 2026-12-18:表情小狗點下去會動 3~5 秒(程式動畫:整隻晃動+淚滴/汗滴/口水/蒸氣) */
@@ -173,7 +177,7 @@ const AREAS = [
 // 每個畫面:標籤放哪一側、高度(y,viewBox 640)、指到身體上的哪一點;格狀畫面用 side:"grid"
 const SCENES = {
   face:{
-    forehead:{side:"left",y:140,ax:205,ay:236},
+    forehead:{side:"right",y:150,ax:312,ay:236},
     earlobe:{side:"left",y:270,ax:120,ay:372},
     cheek:{side:"left",y:480,ax:169,ay:389},
     hair:{side:"left",y:590,ax:72,ay:440},
@@ -226,7 +230,7 @@ const SCENES = {
     handnail:{side:"right",y:40,ax:250,ay:72},
     index:{side:"left",y:125,ax:165,ay:150},
     ring:{side:"right",y:110,ax:345,ay:150},
-    finger:{side:"right",y:230,ax:319,ay:222},
+    finger:{side:"right",y:230,ax:251,ay:222},
     pinky:{side:"right",y:330,ax:420,ay:215},
     thumb:{side:"left",y:430,ax:75,ay:300},
     palm:{side:"right",y:470,ax:268,ay:392}
@@ -242,7 +246,7 @@ const SCENES = {
     ankle:{side:"right",y:200,ax:396,ay:281},
     instep:{side:"left",y:250,ax:233,ay:344},
     toenail:{side:"left",y:370,ax:64,ay:439},
-    toe:{side:"left",y:560,ax:150,ay:486},
+    toe:{side:"left",y:560,ax:162,ay:474},
     heel:{side:"right",y:440,ax:434,ay:389}
   },
   bear:{
@@ -573,6 +577,13 @@ function refresh(){
     const x=o.side==="left"?112:388;
     lines += `<line x1="${x}" y1="${cy.toFixed(1)}" x2="${o.ax}" y2="${o.ay}"/><circle cx="${o.ax}" cy="${o.ay}" r="5"/>`;
   });
+  if(state.mode==="learn" && !["bear","dogs"].includes(state.scene)){
+    Object.keys(cfg).forEach(key=>{
+      if(key===state.selected) return;
+      const c=cfg[key];
+      lines += `<circle class="halo" cx="${c.ax}" cy="${c.ay}" r="8"/><circle class="dot" data-key="${key}" cx="${c.ax}" cy="${c.ay}" r="7"/>`;
+    });
+  }
   lineSvg.innerHTML = lines;
   chipsEl.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",ev=>{
     ev.stopPropagation();
@@ -582,7 +593,7 @@ function refresh(){
   }));
   const noun=curArea().noun;
   $("#hint").textContent = state.mode==="learn"
-    ? (state.selected ? "點一下"+noun+"或文字,可以再聽一次發音" : "點一下(或把滑鼠移到)"+noun+",看拼音並聽發音")
+    ? (state.selected ? "點一下"+noun+"或文字,可以再聽一次發音" : ["bear","dogs"].includes(state.scene) ? "點一下(或把滑鼠移到)"+noun+",看拼音並聽發音" : "點圖上的小圓點,看拼音並聽發音")
     : "選「客語」或「音標」,全部一次顯示;也可以點文字聽發音";
 }
 
