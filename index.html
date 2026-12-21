@@ -89,6 +89,9 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
 @media (prefers-reduced-motion:reduce){.dfx{display:none}}
 .areas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
 .areas .grp{border-radius:14px;padding:6px;display:flex;gap:5px}
+/* 教師 2026-12-21:表情別單獨掉到下一排、畫面太長 → 分區按鈕排得更緊湊,同一排放得下 */
+.areas{gap:5px}.areas .grp{padding:4px;gap:3px}
+.areas button{padding:5px 8px}
 .areas .grp.rabbit{background:#ece2ff}.areas .grp.girl{background:#ffe1ea}.areas .grp.boy{background:#dcecff}.areas .grp.bear{background:#ddf1f3}.areas .grp.dog{background:#ffecc9}
 .areas button{border:2.5px solid #ffd5a8;background:#fff;font:inherit;font-weight:700;font-size:15px;
   padding:6px 12px;border-radius:14px;color:var(--ink);cursor:pointer;line-height:1.25}
@@ -112,7 +115,8 @@ h1{font-size:20px;margin:4px 0 8px;text-align:center}
   .chip.grid .zh{font-size:15px}.chip.grid .py{font-size:12px}.chip.grid .gl{font-size:11px}
 }
 .chip.grid .gl{font-size:12px}
-@media (max-width:420px){.areas button{padding:5px 9px;font-size:14px}}
+@media (max-width:420px){.areas button{padding:5px 8px;font-size:14px}}
+@media (max-width:370px){.areas{gap:4px}.areas .grp{padding:3px;gap:2px}.areas button{padding:4px 5px;font-size:13px;border-width:2px}.areas button small{font-size:10px}}
 </style>
 </head>
 <body>
